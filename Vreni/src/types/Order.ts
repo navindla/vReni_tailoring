@@ -22,3 +22,9 @@ export interface Order extends CheckoutBill {
   createdAt: string;
   paymentStatus?: PaymentStatus;
 }
+
+export interface OrderSummary {
+  totalOrders: number;
+  pendingOrders: number;
+  completedOrders: number;
+}

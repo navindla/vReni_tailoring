@@ -37,8 +37,14 @@ const App: React.FC = () => {
   const savedForLaterBillRef = useRef<CheckoutBill | null>(null);
   const confirmingPaymentRef = useRef(false);
 
-  const {orders, isLoading, isSaving, saveOrder, updateOrderPaymentStatus} =
-    useOrderHistory();
+  const {
+    orders,
+    orderSummary,
+    isLoading,
+    isSaving,
+    saveOrder,
+    updateOrderPaymentStatus,
+  } = useOrderHistory();
 
   const clearCheckoutState = () => {
     setCheckoutBill(null);
@@ -234,6 +240,7 @@ const App: React.FC = () => {
         {currentScreen === 'history' && (
           <HistoryScreen
             orders={orders}
+            orderSummary={orderSummary}
             isLoading={isLoading}
             onBack={() => setCurrentScreen('services')}
             onProceedToCheckout={handleResumePendingOrder}
@@ -265,6 +272,7 @@ const App: React.FC = () => {
               }}>
               <HistoryScreen
                 orders={orders}
+                orderSummary={orderSummary}
                 isLoading={isLoading}
                 onBack={() => setShowHistoryModal(false)}
                 onProceedToCheckout={handleResumePendingOrder}

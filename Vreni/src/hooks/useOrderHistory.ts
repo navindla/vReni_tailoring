@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Order, CheckoutBill, PaymentStatus } from '../types/Order';
-import { getOrders, saveOrders } from '../storage/storage';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Order, CheckoutBill, PaymentStatus, OrderSummary} from '../types/Order';
+import {getOrders, saveOrders} from '../storage/storage';
 
 export const useOrderHistory = () => {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -38,10 +38,10 @@ export const useOrderHistory = () => {
 
         const newOrder: Order = {
           ...bill,
-          ...(paymentStatus !== undefined ? { paymentStatus } : {}),
+          ...(paymentStatus !== undefined ? {paymentStatus} : {}),
           id: `VR-${Date.now()}`,
           createdAt: new Date().toISOString(),
-          items: bill.items.map(item => ({ ...item })),
+          items: bill.items.map(item => ({...item})),
         };
 
         const updatedOrders = [newOrder, ...existingOrders];
@@ -108,8 +108,21 @@ export const useOrderHistory = () => {
     [],
   );
 
+  const orderSummary = useMemo<OrderSummary>(() => {
+    return {
+      totalOrders: orders.length,
+      pendingOrders: orders.filter(
+        order => order.paymentStatus === 'PENDING_PAYMENT',
+      ).length,
+      completedOrders: orders.filter(
+        order => order.paymentStatus === 'PAYMENT_CONFIRMED',
+      ).length,
+    };
+  }, [orders]);
+
   return {
     orders,
+    orderSummary,
     isLoading,
     isSaving,
     saveOrder,
